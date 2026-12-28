@@ -12,9 +12,9 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 using System.Reflection;
 
-[assembly: AssemblyVersion("1.1.19.0")]
-[assembly: AssemblyFileVersion("1.1.19.0")]
-[assembly: AssemblyInformationalVersion("1.1.19")]
+[assembly: AssemblyVersion("1.1.20.0")]
+[assembly: AssemblyFileVersion("1.1.20.0")]
+[assembly: AssemblyInformationalVersion("1.1.20")]
 
 class Plugin {
     public string Name, Repo, Description, Dll, Help;
@@ -87,7 +87,7 @@ static class Program {
             using(var response=await SendOnce(url)) return await response.Content.ReadAsStringAsync();
         },ms=>Task.Delay(ms));
     }
-    public const string AppVersion="1.1.19";
+    public const string AppVersion="1.1.20";
     static readonly Plugin Self=new Plugin { Name="OBSChzzk",Repo="OBSChzzk" };
     static string SkipFile { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"OBSChzzk","skipped-installer-version.txt"); } }
     public static bool ShouldOfferUpdate(string current,string latest,string skipped) {
@@ -503,7 +503,7 @@ static class Program {
         if(!ShowWelcome()) return 0;
         string obsVersion=null;
         try { obsVersion=FileVersionInfo.GetVersionInfo(Path.Combine(Detect(),@"bin\64bit\obs64.exe")).FileVersion; } catch { }
-        var form=new Form { Text="OBSChzzk 통합 설치", ClientSize=new System.Drawing.Size(680,630), StartPosition=FormStartPosition.CenterScreen, FormBorderStyle=FormBorderStyle.FixedDialog, MaximizeBox=false, AutoScaleMode=AutoScaleMode.Dpi };
+        var form=new Form { Text="OBSChzzk 통합 설치", ClientSize=new System.Drawing.Size(680,680), StartPosition=FormStartPosition.CenterScreen, FormBorderStyle=FormBorderStyle.FixedDialog, MaximizeBox=false, AutoScaleMode=AutoScaleMode.Dpi };
         form.Controls.Add(new Label { Left=22,Top=18,Width=635,Height=40,Text="원하는 플러그인을 선택하세요. 설치할 때 GitHub의 최신 정식 버전을 받습니다." });
         for (int i=0;i<Plugins.Length;i++) {
             var plugin=Plugins[i]; int y=65+i*86;
@@ -520,10 +520,10 @@ static class Program {
                 Text="OBS Studio 33.0.0 이상이 필요합니다. (현재 OBS: "+(obsVersion ?? "확인 불가")+")",
                 ForeColor=plugin.Available?System.Drawing.Color.DimGray:System.Drawing.Color.Firebrick });
         }
-        var status=new TextBox { Left=24,Top=330,Width=630,Height=200,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Text="OBS와 치지직 리모컨을 종료하세요.\r\n인터넷 연결이 필요합니다. 정식 설치된 OBS 경로를 자동으로 사용합니다." };
-        var install=new Button { Text="선택한 플러그인 설치",Left=424,Top=553,Width=230,Height=36 };
+        var status=new TextBox { Left=24,Top=330,Width=630,Height=250,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Text="OBS와 치지직 리모컨을 종료하세요.\r\n인터넷 연결이 필요합니다. 정식 설치된 OBS 경로를 자동으로 사용합니다." };
+        var install=new Button { Text="선택한 플러그인 설치",Left=424,Top=603,Width=230,Height=36 };
         form.Controls.Add(status); form.Controls.Add(install);
-        form.Controls.Add(new Label { Left=24,Top=601,Width=630,Height=20,Text="현재 버전: "+AppVersion,ForeColor=System.Drawing.Color.DimGray });
+        form.Controls.Add(new Label { Left=24,Top=651,Width=630,Height=20,Text="현재 버전: "+AppVersion,ForeColor=System.Drawing.Color.DimGray });
         bool busy=false, done=false;
         Action<bool> setBusy=value => { busy=value; install.Enabled=!value; foreach (var plugin in Plugins) plugin.Choice.Enabled=!value && plugin.Available; };
         Action<string> append=message => status.AppendText("\r\n" + message);
@@ -615,7 +615,7 @@ static class Program {
                 for (int i=0;i<completed.Count;i++) {
                     var plugin=completed[i];
                     string url="https://github.com/TereBin/"+plugin.Repo+"#readme";
-                    var link=new LinkLabel { Left=4,Top=36+i*27,Width=625,Height=25,Text=plugin.Name+" 사용 설명서" };
+                    var link=new LinkLabel { Left=4,Top=36+i*27,Width=600,Height=25,Text=plugin.Name+" 사용 설명서" };
                     link.Links.Clear();
                     link.Links.Add(0,link.Text.Length,url);
                     link.LinkClicked += (sender,ev) => {
@@ -631,9 +631,9 @@ static class Program {
                 if (completed.Any(p=>p.Name=="OBSChzzkEvent")) {
                     const string storeUrl="https://chromewebstore.google.com/detail/pakicliihbiimebagjgmmjkalfpejikc?hl=ko";
                     int top=36+completed.Count*27;
-                    guides.Controls.Add(new Label { Left=4,Top=top,Width=625,Height=40,
+                    guides.Controls.Add(new Label { Left=4,Top=top,Width=600,Height=40,
                         Text="Event 확장은 Chrome/Edge에서 웹 스토어로 설치하세요. 이미 설치했다면 유지하세요.\r\n기존 개발자 모드 설치본은 비활성화하거나 제거하고 스토어 설치본만 사용하세요." });
-                    var storeLink=new LinkLabel { Left=4,Top=top+41,Width=625,Height=40,
+                    var storeLink=new LinkLabel { Left=4,Top=top+41,Width=600,Height=40,
                         Text="Event 브라우저 확장 프로그램 설치 (Chrome 웹 스토어)" };
                     storeLink.Links.Clear();
                     storeLink.Links.Add(0,storeLink.Text.Length);
@@ -647,7 +647,7 @@ static class Program {
                     };
                     guides.Controls.Add(storeLink);
                 }
-                var tabs=new TabControl { Left=22,Top=330,Width=635,Height=205 };
+                var tabs=new TabControl { Left=22,Top=330,Width=635,Height=255 };
                 var resultsTab=new TabPage("설치 결과");
                 resultsTab.Controls.Add(new TextBox { Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Text=status.Text });
                 var guidesTab=new TabPage("사용 설명서");

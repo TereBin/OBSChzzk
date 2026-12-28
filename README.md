@@ -49,7 +49,7 @@ LiveEditor의 로그인과 Ping의 채널·알림 설정도 설치 후 진행해
 
 ## 다운로드
 
-현재 통합 설치 프로그램 버전은 **1.1.19**입니다.
+현재 통합 설치 프로그램 버전은 **1.1.20**입니다.
 설치되는 각 플러그인의 버전은 실행 시 확인한 최신 정식 버전입니다.
 
 - [Windows x64 설치 파일 바로 다운로드](https://github.com/TereBin/OBSChzzk/releases/latest/download/OBSChzzk-Setup.exe)
