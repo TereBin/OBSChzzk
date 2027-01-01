@@ -1,5 +1,7 @@
 # OBSChzzk 통합 설치
 
+<p align="center"><img src="assets/logo.png" alt="OBSChzzk 로고" width="160"></p>
+
 OBSChzzkEvent, OBSChzzkLiveEditor, OBSChzzkPing을 원하는 조합으로 설치하고 업데이트할 수 있는 Windows용 프로그램입니다.
 이 저장소에서 **설치 파일과 소스 코드**를 함께 제공합니다.
 
@@ -49,7 +51,7 @@ LiveEditor의 로그인과 Ping의 채널·알림 설정도 설치 후 진행해
 
 ## 다운로드
 
-현재 통합 설치 프로그램 버전은 **1.1.20**입니다.
+현재 통합 설치 프로그램 버전은 **1.1.21**입니다.
 설치되는 각 플러그인의 버전은 실행 시 확인한 최신 정식 버전입니다.
 
 - [Windows x64 설치 파일 바로 다운로드](https://github.com/TereBin/OBSChzzk/releases/latest/download/OBSChzzk-Setup.exe)

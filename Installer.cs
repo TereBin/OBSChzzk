@@ -12,9 +12,9 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 using System.Reflection;
 
-[assembly: AssemblyVersion("1.1.20.0")]
-[assembly: AssemblyFileVersion("1.1.20.0")]
-[assembly: AssemblyInformationalVersion("1.1.20")]
+[assembly: AssemblyVersion("1.1.21.0")]
+[assembly: AssemblyFileVersion("1.1.21.0")]
+[assembly: AssemblyInformationalVersion("1.1.21")]
 
 class Plugin {
     public string Name, Repo, Description, Dll, Help;
@@ -33,6 +33,14 @@ class HttpFailure : HttpRequestException {
     public HttpFailure(int code,string url):base("HTTP "+code+": "+url) { Code=code; }
 }
 static class Program {
+    static readonly Lazy<System.Drawing.Icon> BrandIcon=new Lazy<System.Drawing.Icon>(()=> {
+        using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("OBSChzzk.Icon"))
+        using(var icon=new System.Drawing.Icon(stream)) return (System.Drawing.Icon)icon.Clone();
+    });
+    static System.Drawing.Image LoadLogo() {
+        using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("OBSChzzk.Logo"))
+        using(var image=System.Drawing.Image.FromStream(stream)) return new System.Drawing.Bitmap(image);
+    }
     public static async Task<bool> ProcessIndependently<T>(IEnumerable<T> items,Func<T,Task<bool>> process,Action<T,Exception> failed) {
         foreach(var item in items) {
             try { if(!await process(item)) return false; }
@@ -87,7 +95,7 @@ static class Program {
             using(var response=await SendOnce(url)) return await response.Content.ReadAsStringAsync();
         },ms=>Task.Delay(ms));
     }
-    public const string AppVersion="1.1.20";
+    public const string AppVersion="1.1.21";
     static readonly Plugin Self=new Plugin { Name="OBSChzzk",Repo="OBSChzzk" };
     static string SkipFile { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"OBSChzzk","skipped-installer-version.txt"); } }
     public static bool ShouldOfferUpdate(string current,string latest,string skipped) {
@@ -99,7 +107,7 @@ static class Program {
         File.WriteAllText(SkipFile,tag);
     }
     static DialogResult AskUpdate(Form owner,string tag) {
-        using(var dialog=new Form { Text="OBSChzzk 업데이트",ClientSize=new System.Drawing.Size(610,195),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.Dpi }) {
+        using(var dialog=new Form { Text="OBSChzzk 업데이트",Icon=BrandIcon.Value,ClientSize=new System.Drawing.Size(610,195),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.Dpi }) {
             dialog.Controls.Add(new Label { Left=20,Top=20,Width=570,Height=100,Text="통합 설치 프로그램의 새 버전이 있습니다.\r\n현재: "+AppVersion+"   최신: "+tag+"\r\n\r\n지금 설치하면 프로그램을 새 버전으로 교체하고 다시 실행합니다." });
             string[] labels={"지금 설치","다음","이 버전 건너뛰기"};
             DialogResult[] results={DialogResult.Yes,DialogResult.No,DialogResult.Ignore};
@@ -413,7 +421,7 @@ static class Program {
         return true;
     }
     static DialogResult AskObsRunning(Form owner) {
-        using(var dialog=new Form { Text="OBS Studio가 실행 중입니다",ClientSize=new System.Drawing.Size(640,250),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.Dpi }) {
+        using(var dialog=new Form { Text="OBS Studio가 실행 중입니다",Icon=BrandIcon.Value,ClientSize=new System.Drawing.Size(640,250),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.Dpi }) {
             dialog.Controls.Add(new Label { Left=20,Top=20,Width=600,Height=160,
                 Text="계속하려면 OBS Studio를 종료해야 합니다.\r\n\r\n• 계속: OBS 실행 여부를 다시 확인합니다.\r\n• 종료: 통합 설치 프로그램을 종료합니다.\r\n• OBS 종료 후 계속: 프로그램이 OBS를 종료하고 다시 확인합니다.\r\n\r\nOBS 종료 시 방송·녹화가 중단됩니다. 먼저 작업을 저장하세요.\r\n정상 종료에 응답하지 않으면 강제 종료하여 녹화가 손상될 수 있습니다." });
             string[] labels={"계속","종료","OBS 종료 후 계속"};
@@ -448,8 +456,10 @@ static class Program {
         }
     }
     static bool ShowWelcome() {
-        using(var welcome=new Form { Text="OBSChzzk 통합 설치 안내",ClientSize=new System.Drawing.Size(660,430),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.Dpi }) {
-            welcome.Controls.Add(new Label { Left=24,Top=24,Width=610,Height=34,Text="OBSChzzk 통합 설치에 오신 것을 환영합니다.",Font=new System.Drawing.Font(System.Drawing.SystemFonts.MessageBoxFont.FontFamily,14,System.Drawing.FontStyle.Bold) });
+        using(var logo=LoadLogo())
+        using(var welcome=new Form { Text="OBSChzzk 통합 설치 안내",Icon=BrandIcon.Value,ClientSize=new System.Drawing.Size(660,430),StartPosition=FormStartPosition.CenterScreen,FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false,AutoScaleMode=AutoScaleMode.Dpi }) {
+            welcome.Controls.Add(new PictureBox { Left=24,Top=16,Width=48,Height=48,Image=logo,SizeMode=PictureBoxSizeMode.Zoom });
+            welcome.Controls.Add(new Label { Left=88,Top=24,Width=546,Height=34,Text="OBSChzzk 통합 설치",Font=new System.Drawing.Font(System.Drawing.SystemFonts.MessageBoxFont.FontFamily,14,System.Drawing.FontStyle.Bold) });
             welcome.Controls.Add(new Label { Left=24,Top=72,Width=610,Height=48,
                 Text="OBS에서 치지직 방송에 사용할 플러그인을 선택해 설치·업데이트하는 프로그램입니다.\r\n아래 세 플러그인 중 원하는 항목만 골라 최신 정식 버전으로 설치할 수 있습니다." });
             for(int i=0;i<Plugins.Length;i++) {
@@ -503,7 +513,7 @@ static class Program {
         if(!ShowWelcome()) return 0;
         string obsVersion=null;
         try { obsVersion=FileVersionInfo.GetVersionInfo(Path.Combine(Detect(),@"bin\64bit\obs64.exe")).FileVersion; } catch { }
-        var form=new Form { Text="OBSChzzk 통합 설치", ClientSize=new System.Drawing.Size(680,680), StartPosition=FormStartPosition.CenterScreen, FormBorderStyle=FormBorderStyle.FixedDialog, MaximizeBox=false, AutoScaleMode=AutoScaleMode.Dpi };
+        var form=new Form { Text="OBSChzzk 통합 설치",Icon=BrandIcon.Value, ClientSize=new System.Drawing.Size(680,680), StartPosition=FormStartPosition.CenterScreen, FormBorderStyle=FormBorderStyle.FixedDialog, MaximizeBox=false, AutoScaleMode=AutoScaleMode.Dpi };
         form.Controls.Add(new Label { Left=22,Top=18,Width=635,Height=40,Text="원하는 플러그인을 선택하세요. 설치할 때 GitHub의 최신 정식 버전을 받습니다." });
         for (int i=0;i<Plugins.Length;i++) {
             var plugin=Plugins[i]; int y=65+i*86;
